@@ -34,7 +34,7 @@ export default function Orders() {
 
   useEffect(() => {
     fetchOrders();
-    socketRef.current = io("http://localhost:5000", { auth: { token } });
+    socketRef.current = io(import.meta.env.VITE_API_URL || "http://localhost:5000", { auth: { token } });
     socketRef.current.on("connect", () => console.log("Socket connected"));
     socketRef.current.on("order:status_update", ({ orderId, status, message }) => {
       toast.success(`Order #${orderId}: ${message || status}`, { duration: 5000 });
@@ -142,3 +142,4 @@ export default function Orders() {
     </div>
   );
 }
+
