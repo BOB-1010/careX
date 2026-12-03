@@ -17,12 +17,13 @@ const adminRoutes = require("./src/routes/adminRoutes");
 const orderController = require("./src/controllers/orderController");
 
 const app = express();
+app.set("trust proxy", 1);
 const server = http.createServer(app);
 
 // --- Socket.io Setup ---------------------------------------------------------
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+    origin: (process.env.FRONTEND_URL || "http://localhost:3000").split(",").map(u => u.trim().replace(/\/+$/, "")),
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -60,12 +61,12 @@ app.use(helmet());
 // CORS
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+    origin: (process.env.FRONTEND_URL || "http://localhost:3000").split(",").map(u => u.trim().replace(/\/+$/, "")),
     credentials: true,
   })
 );
 
-// Rate limiting — 100 requests per 15 minutes per IP
+// Rate limiting ï¿½ 100 requests per 15 minutes per IP
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -88,7 +89,7 @@ app.use("/api/v1/auth/register", authLimiter);
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Static files — serve prescription uploads
+// Static files ï¿½ serve prescription uploads
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // --- Routes ------------------------------------------------------------------
