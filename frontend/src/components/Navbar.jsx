@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { User, LogOut, ChevronDown } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
   const { isAuthenticated, user, logout, hasRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
   const dropRef = useRef();
 
@@ -16,7 +16,7 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const handleLogout = () => { logout(); navigate("/"); };
+  const handleLogout = () => { setDropOpen(false); logout(); navigate("/"); };
   const isActive = (path) => location.pathname === path;
 
   const navLink = (to, label) => (
@@ -36,7 +36,6 @@ export default function Navbar() {
       padding: "0 24px", height: 64,
       display: "flex", alignItems: "center", justifyContent: "space-between"
     }}>
-      {/* Logo */}
       <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
         <div style={{
           width: 36, height: 36, borderRadius: 10,
@@ -51,15 +50,14 @@ export default function Navbar() {
         }}>CareX</span>
       </Link>
 
-      {/* Desktop Nav */}
       <div style={{ display: "flex", alignItems: "center", gap: 28 }} className="desktop-nav">
         {navLink("/", "Home")}
-        {isAuthenticated && navLink("/medicines", "Medicines")}
+        {navLink("/medicines", "Medicines")}
+        {isAuthenticated && navLink("/dashboard", "Dashboard")}
         {isAuthenticated && navLink("/orders", "Orders")}
         {isAuthenticated && hasRole("admin") && navLink("/admin", "Admin")}
       </div>
 
-      {/* Auth Section */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         {!isAuthenticated ? (
           <>
@@ -80,24 +78,24 @@ export default function Navbar() {
                 fontSize: 13, fontWeight: 700, color: "#fff"
               }}>{user?.name?.[0]?.toUpperCase() || "U"}</div>
               <span style={{ fontSize: 13, fontWeight: 500 }}>{user?.name?.split(" ")[0]}</span>
-              <span style={{ fontSize: 10, opacity: 0.6 }}>?</span>
+              <ChevronDown size={14} style={{ opacity: 0.6 }} />
             </button>
             {dropOpen && (
               <div style={{
                 position: "absolute", right: 0, top: "calc(100% + 8px)",
                 background: "#0F0F1A", border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: 12, padding: 8, minWidth: 160,
+                borderRadius: 12, padding: 8, minWidth: 165,
                 boxShadow: "0 20px 40px rgba(0,0,0,0.5)"
               }}>
                 <div style={{ padding: "8px 12px", fontSize: 12, color: "rgba(248,250,252,0.4)", borderBottom: "1px solid rgba(255,255,255,0.05)", marginBottom: 4 }}>
                   {user?.role?.toUpperCase()}
                 </div>
-                <Link to="/profile" onClick={() => setDropOpen(false)} style={{ display: "block", padding: "10px 12px", color: "#F8FAFC", textDecoration: "none", fontSize: 14, borderRadius: 8, transition: "background 0.2s" }}
-                  onMouseEnter={e=>e.target.style.background="rgba(255,255,255,0.05)"}
-                  onMouseLeave={e=>e.target.style.background="transparent"}>?? Profile</Link>
-                <button onClick={handleLogout} style={{ display: "block", width: "100%", padding: "10px 12px", color: "#EF4444", background: "none", border: "none", textAlign: "left", fontSize: 14, cursor: "pointer", borderRadius: 8 }}
-                  onMouseEnter={e=>e.target.style.background="rgba(239,68,68,0.1)"}
-                  onMouseLeave={e=>e.target.style.background="transparent"}>?? Logout</button>
+                <Link to="/profile" onClick={() => setDropOpen(false)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", color: "#F8FAFC", textDecoration: "none", fontSize: 14, borderRadius: 8 }}>
+                  <User size={15} /> Profile
+                </Link>
+                <button onClick={handleLogout} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "10px 12px", color: "#EF4444", background: "none", border: "none", textAlign: "left", fontSize: 14, cursor: "pointer", borderRadius: 8 }}>
+                  <LogOut size={15} /> Logout
+                </button>
               </div>
             )}
           </div>

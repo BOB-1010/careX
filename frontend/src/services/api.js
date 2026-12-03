@@ -1,7 +1,5 @@
 import axios from "axios";
 
-// In production (Vercel), use the Railway backend URL from env variable
-// In development, Vite proxy handles /api -> localhost:5000
 const BASE_URL = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL}/api/v1`
   : "/api/v1";
@@ -17,10 +15,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    const reqUrl = err.config?.url || "";
+    const isAuthRequest = reqUrl.includes("/auth/login") || reqUrl.includes("/auth/register");
+    if (err.response?.status === 401 && !isAuthRequest) {
       localStorage.removeItem("carex_token");
       localStorage.removeItem("carex_user");
-      window.location.href = "/login";
+      if (window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(err);
   }

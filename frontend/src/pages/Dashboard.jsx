@@ -1,5 +1,6 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Pill, ClipboardList, User, BarChart3, Package, FileText } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const roleContent = {
@@ -7,36 +8,36 @@ const roleContent = {
     title: "Your Health Hub",
     subtitle: "Manage orders and discover medicines",
     actions: [
-      { icon: "??", label: "Browse Medicines", to: "/medicines", color: "#00D4FF" },
-      { icon: "??", label: "My Orders", to: "/orders", color: "#7C3AED" },
-      { icon: "??", label: "My Profile", to: "/profile", color: "#10B981" },
+      { Icon: Pill, label: "Browse Medicines", to: "/medicines", color: "#00D4FF" },
+      { Icon: ClipboardList, label: "My Orders", to: "/orders", color: "#7C3AED" },
+      { Icon: User, label: "My Profile", to: "/profile", color: "#10B981" },
     ],
   },
   doctor: {
     title: "Doctor Dashboard",
     subtitle: "Manage prescriptions and patients",
     actions: [
-      { icon: "??", label: "Issue Prescription", to: "/orders", color: "#00D4FF" },
-      { icon: "??", label: "Medicine Lookup", to: "/medicines", color: "#7C3AED" },
-      { icon: "??", label: "Profile", to: "/profile", color: "#10B981" },
+      { Icon: FileText, label: "Issue Prescription", to: "/orders", color: "#00D4FF" },
+      { Icon: Pill, label: "Medicine Lookup", to: "/medicines", color: "#7C3AED" },
+      { Icon: User, label: "Profile", to: "/profile", color: "#10B981" },
     ],
   },
   pharmacist: {
     title: "Pharmacist Panel",
     subtitle: "Process and dispatch orders",
     actions: [
-      { icon: "??", label: "Pending Orders", to: "/orders", color: "#F59E0B" },
-      { icon: "??", label: "Manage Medicines", to: "/medicines", color: "#00D4FF" },
-      { icon: "??", label: "Profile", to: "/profile", color: "#10B981" },
+      { Icon: Package, label: "Pending Orders", to: "/orders", color: "#F59E0B" },
+      { Icon: Pill, label: "Manage Medicines", to: "/medicines", color: "#00D4FF" },
+      { Icon: User, label: "Profile", to: "/profile", color: "#10B981" },
     ],
   },
   admin: {
     title: "Admin Console",
     subtitle: "Full platform control",
     actions: [
-      { icon: "??", label: "Analytics Dashboard", to: "/admin", color: "#00D4FF" },
-      { icon: "??", label: "Medicines", to: "/medicines", color: "#7C3AED" },
-      { icon: "??", label: "All Orders", to: "/orders", color: "#F59E0B" },
+      { Icon: BarChart3, label: "Analytics Dashboard", to: "/admin", color: "#00D4FF" },
+      { Icon: Pill, label: "Medicines", to: "/medicines", color: "#7C3AED" },
+      { Icon: Package, label: "All Orders", to: "/orders", color: "#F59E0B" },
     ],
   },
 };
@@ -48,7 +49,6 @@ export default function Dashboard() {
 
   return (
     <div style={{ minHeight: "100vh", padding: "40px 24px", maxWidth: 1280, margin: "0 auto" }}>
-      {/* Welcome Banner */}
       <div className="glass-card fade-in" style={{
         padding: "36px 40px", marginBottom: 32,
         background: "linear-gradient(135deg,rgba(0,212,255,0.08),rgba(124,58,237,0.08))",
@@ -59,25 +59,28 @@ export default function Dashboard() {
           {role.toUpperCase()} PORTAL
         </div>
         <h1 style={{ fontSize: 32, fontWeight: 800, marginBottom: 8 }}>
-          Welcome back, <span className="gradient-text">{user?.name?.split(" ")[0]}</span> ??
+          Welcome back, <span className="gradient-text">{user?.name?.split(" ")[0]}</span>
         </h1>
         <p style={{ color: "rgba(248,250,252,0.6)" }}>{content.subtitle}</p>
       </div>
 
-      {/* Quick Actions */}
       <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 20, color: "rgba(248,250,252,0.8)" }}>Quick Actions</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16, marginBottom: 40 }}>
-        {content.actions.map((action, i) => (
-          <Link key={i} to={action.to} style={{ textDecoration: "none" }}>
-            <div className="glass-card" style={{ padding: 28, cursor: "pointer", textAlign: "center" }}>
-              <div style={{ fontSize: 40, marginBottom: 16 }}>{action.icon}</div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: action.color }}>{action.label}</div>
-            </div>
-          </Link>
-        ))}
+        {content.actions.map((action, i) => {
+          const IconComp = action.Icon;
+          return (
+            <Link key={i} to={action.to} style={{ textDecoration: "none" }}>
+              <div className="glass-card" style={{ padding: 28, cursor: "pointer", textAlign: "center" }}>
+                <div style={{ display: "flex", justifyContent: "center", marginBottom: 14, color: action.color }}>
+                  <IconComp size={36} />
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: action.color }}>{action.label}</div>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
-      {/* Account Info */}
       <div className="glass-card" style={{ padding: 24 }}>
         <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: "rgba(248,250,252,0.7)" }}>Account Overview</h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>

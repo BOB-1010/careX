@@ -10,26 +10,26 @@ const {
 const { authenticate, authorizeRoles } = require("../middleware/auth");
 const { upload, handleMulterError } = require("../middleware/upload");
 
-// POST /api/v1/orders — place order (authenticated, with optional prescription upload)
+// POST /api/v1/orders - place order (authenticated, with optional prescription upload)
 router.post(
   "/",
   authenticate,
-  authorizeRoles("customer", "doctor"),
+  authorizeRoles("customer", "doctor", "admin"),
   upload.single("prescription"),
   handleMulterError,
   placeOrder
 );
 
-// GET /api/v1/orders/my-orders — get own orders
+// GET /api/v1/orders/my-orders - get own orders
 router.get("/my-orders", authenticate, getMyOrders);
 
-// GET /api/v1/orders — get all orders (admin/pharmacist)
+// GET /api/v1/orders - get all orders (admin/pharmacist)
 router.get("/", authenticate, authorizeRoles("admin", "pharmacist"), getAllOrders);
 
-// GET /api/v1/orders/:id — get single order
+// GET /api/v1/orders/:id - get single order
 router.get("/:id", authenticate, getOrderById);
 
-// PUT /api/v1/orders/:id/status — update order status (pharmacist/admin)
+// PUT /api/v1/orders/:id/status - update order status (pharmacist/admin)
 router.put("/:id/status", authenticate, authorizeRoles("pharmacist", "admin"), updateOrderStatus);
 
 module.exports = router;

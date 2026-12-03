@@ -56,6 +56,14 @@ class User {
   }
 
   /**
+   * Update user password.
+   */
+  static async updatePassword(id, password) {
+    const password_hash = await bcrypt.hash(password, 12);
+    await query("UPDATE users SET password_hash = ? WHERE id = ?", [password_hash, id]);
+  }
+
+  /**
    * Get all users (admin use).
    */
   static async findAll() {

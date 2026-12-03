@@ -1,7 +1,7 @@
 const { Order } = require("../models/Order");
 const Medicine = require("../models/Medicine");
 
-// Socket.io instance — set by server.js
+// Socket.io instance - set by server.js
 let io;
 const setIO = (socketIO) => { io = socketIO; };
 
@@ -15,14 +15,28 @@ const STATUS_MESSAGES = {
 };
 
 /**
- * POST /orders — place a new order
+ * POST /orders - place a new order
  */
 const placeOrder = async (req, res) => {
   try {
-    const { items, delivery_address, notes } = req.body;
+    let { items, delivery_address, notes } = req.body;
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ success: false, message: "Order must contain at least one item." });
+    if (typeof items === "string") {
+      try {
+        items = JSON.parse(items);
+      } catch {
+        return res.status(400).json({ success: false, message: "Invalid items format." });
+      }
+    }
+
+    const hasItems = Array.isArray(items) && items.length > 0;
+    const prescription_url = req.file ? `/uploads/prescriptions/${req.file.filename}` : null;
+
+    if (!hasItems && !prescription_url) {
+      return res.status(400).json({
+        success: false,
+        message: "Order must contain at least one medicine or a prescription file.",
+      });
     }
 
     if (!delivery_address) {
@@ -31,27 +45,27 @@ const placeOrder = async (req, res) => {
 
     // Validate items and get current prices
     const enrichedItems = [];
-    for (const item of items) {
-      if (!item.medicine_id || !item.quantity || item.quantity < 1) {
-        return res.status(400).json({ success: false, message: "Each item needs medicine_id and quantity >= 1." });
-      }
+    if (hasItems) {
+      for (const item of items) {
+        if (!item.medicine_id || !item.quantity || item.quantity < 1) {
+          return res.status(400).json({ success: false, message: "Each item needs medicine_id and quantity >= 1." });
+        }
 
-      const medicine = await Medicine.findById(item.medicine_id);
-      if (!medicine) {
-        return res.status(404).json({ success: false, message: `Medicine ${item.medicine_id} not found.` });
-      }
-      if (medicine.stock < item.quantity) {
-        return res.status(400).json({ success: false, message: `Insufficient stock for ${medicine.name}.` });
-      }
+        const medicine = await Medicine.findById(item.medicine_id);
+        if (!medicine) {
+          return res.status(404).json({ success: false, message: `Medicine ${item.medicine_id} not found.` });
+        }
+        if (medicine.stock < item.quantity) {
+          return res.status(400).json({ success: false, message: `Insufficient stock for ${medicine.name}.` });
+        }
 
-      enrichedItems.push({
-        medicine_id: item.medicine_id,
-        quantity: item.quantity,
-        unit_price: medicine.price,
-      });
+        enrichedItems.push({
+          medicine_id: item.medicine_id,
+          quantity: Number(item.quantity),
+          unit_price: Number(medicine.price),
+        });
+      }
     }
-
-    const prescription_url = req.file ? `/uploads/prescriptions/${req.file.filename}` : null;
 
     const order = await Order.create({
       user_id: req.user.id,
@@ -73,7 +87,7 @@ const placeOrder = async (req, res) => {
 };
 
 /**
- * GET /orders/my-orders — get current user's orders
+ * GET /orders/my-orders - get current user's orders
  */
 const getMyOrders = async (req, res) => {
   try {
@@ -86,7 +100,7 @@ const getMyOrders = async (req, res) => {
 };
 
 /**
- * GET /orders/:id — get single order
+ * GET /orders/:id - get single order
  */
 const getOrderById = async (req, res) => {
   try {
@@ -95,7 +109,6 @@ const getOrderById = async (req, res) => {
       return res.status(404).json({ success: false, message: "Order not found." });
     }
 
-    // Customers can only view their own orders
     if (req.user.role === "customer" && order.user_id !== req.user.id) {
       return res.status(403).json({ success: false, message: "Access denied." });
     }
@@ -108,7 +121,7 @@ const getOrderById = async (req, res) => {
 };
 
 /**
- * PUT /orders/:id/status — update order status (pharmacist/admin)
+ * PUT /orders/:id/status - update order status (pharmacist/admin)
  */
 const updateOrderStatus = async (req, res) => {
   try {
@@ -126,7 +139,6 @@ const updateOrderStatus = async (req, res) => {
     const pharmacistId = ["pharmacist"].includes(req.user.role) ? req.user.id : null;
     const updatedOrder = await Order.updateStatus(req.params.id, status, pharmacistId);
 
-    // Emit real-time Socket.io event
     if (io) {
       const payload = {
         orderId: req.params.id,
@@ -135,11 +147,7 @@ const updateOrderStatus = async (req, res) => {
         updatedAt: new Date().toISOString(),
       };
 
-      // Emit to the customer's room
-      io.to(`user:${order.user_id}`).emit("order:status_update", payload);
-
-      // Also emit to admin room
-      io.to("room:admin").emit("order:status_update", payload);
+      io.to(`user:${order.user_id}`).to("room:admin").emit("order:status_update", payload);
     }
 
     return res.status(200).json({
@@ -157,7 +165,7 @@ const updateOrderStatus = async (req, res) => {
 };
 
 /**
- * GET /orders — get all orders (admin/pharmacist)
+ * GET /orders - get all orders (admin/pharmacist)
  */
 const getAllOrders = async (req, res) => {
   try {

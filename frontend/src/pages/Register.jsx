@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { authAPI } from "../services/api";
 
@@ -8,18 +9,28 @@ export default function Register() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "", phone: "", role: "customer" });
+  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg("");
     setLoading(true);
     try {
-      const { data } = await authAPI.register(form);
-      login(data.token, data.user);
+      const payloadToSend = { ...form };
+      if (!payloadToSend.phone.trim()) delete payloadToSend.phone;
+      const res = await authAPI.register(payloadToSend);
+      const payload = res.data?.data || res.data;
+      if (!payload?.token || !payload?.user) {
+        throw new Error("Invalid server response");
+      }
+      login(payload.token, payload.user);
       toast.success("Account created successfully!");
       navigate("/dashboard");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Registration failed. Try again.");
+      const msg = err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || "Registration failed. Try again.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally { setLoading(false); }
   };
 
@@ -31,12 +42,17 @@ export default function Register() {
           <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 6 }}>Create Account</h1>
           <p style={{ color: "rgba(248,250,252,0.5)", fontSize: 14 }}>Join CareX for smarter healthcare</p>
         </div>
+        {errorMsg && (
+          <div style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 10, background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", color: "#FCA5A5", fontSize: 13 }}>
+            {errorMsg}
+          </div>
+        )}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {[
             { label: "Full Name", key: "name", type: "text", placeholder: "John Doe" },
             { label: "Email Address", key: "email", type: "email", placeholder: "you@example.com" },
-            { label: "Password", key: "password", type: "password", placeholder: "Min 8 characters" },
-            { label: "Phone Number", key: "phone", type: "tel", placeholder: "+91 9876543210" },
+            { label: "Password", key: "password", type: "password", placeholder: "Min 6 characters" },
+            { label: "Phone Number", key: "phone", type: "tel", placeholder: "+919876543210" },
           ].map(({ label, key, type, placeholder }) => (
             <div key={key}>
               <label style={{ display: "block", fontSize: 13, color: "rgba(248,250,252,0.7)", marginBottom: 6, fontWeight: 500 }}>{label}</label>
@@ -46,13 +62,13 @@ export default function Register() {
           ))}
           <div>
             <label style={{ display: "block", fontSize: 13, color: "rgba(248,250,252,0.7)", marginBottom: 6, fontWeight: 500 }}>Account Type</label>
-            <select className="input-field" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}>
-              <option value="customer">?? Customer — Order medicines</option>
-              <option value="doctor">????? Doctor — Upload prescriptions</option>
+            <select className="input-field" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} style={{ backgroundColor: "#141422" }}>
+              <option value="customer">Customer - Order medicines</option>
+              <option value="doctor">Doctor - Upload prescriptions</option>
             </select>
           </div>
           <button type="submit" className="btn-primary" disabled={loading} style={{ width: "100%", justifyContent: "center", marginTop: 8, opacity: loading ? 0.7 : 1 }}>
-            {loading ? "Creating account..." : "Create Account ?"}
+            {loading ? "Creating account..." : <>Create Account <ArrowRight size={16} /></>}
           </button>
         </form>
         <p style={{ textAlign: "center", marginTop: 24, fontSize: 14, color: "rgba(248,250,252,0.5)" }}>

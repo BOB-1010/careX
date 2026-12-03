@@ -1,5 +1,5 @@
 -- ============================================================
--- CareX Healthcare Super-App — MySQL Database Schema
+-- CareX Healthcare Super-App ï¿½ MySQL Database Schema
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS carex_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
--- SEED DATA — 20 Sample Medicines
+-- SEED DATA ï¿½ 20 Sample Medicines
 -- ============================================================
 
 INSERT INTO medicines (id, name, generic_name, brand, price, stock, category, requires_prescription, description) VALUES
@@ -105,10 +105,10 @@ INSERT INTO medicines (id, name, generic_name, brand, price, stock, category, re
 
 -- ============================================================
 -- Default Admin User
--- (password: Admin@123 — bcrypt hash, change in production!)
+-- (password: Admin@123 ï¿½ bcrypt hash, change in production!)
 -- ============================================================
 INSERT INTO users (id, name, email, password_hash, role, phone) VALUES
 ('usr-admin-001', 'CareX Admin', 'admin@carex.com',
- '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TieqrAIsDfkTd6VZ5t5cpQINW9Gy',
+ '$2a$12$JQF61VkbQqLzz5aFNnfbGegy815e9.8hlvZSyrA64fL2aZ80JqKuO',
  'admin', '+919999999999')
 ON DUPLICATE KEY UPDATE name = name;

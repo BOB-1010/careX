@@ -19,7 +19,7 @@ const registerValidation = [
   body("password")
     .isLength({ min: 6 })
     .withMessage("Password must be at least 6 characters"),
-  body("phone").optional().isMobilePhone().withMessage("Invalid phone number"),
+  body("phone").optional({ values: "falsy" }).isMobilePhone().withMessage("Invalid phone number"),
   body("role")
     .optional()
     .isIn(["customer", "doctor"])
@@ -120,7 +120,27 @@ const getProfile = async (req, res) => {
  */
 const updateProfile = async (req, res) => {
   try {
-    const { name, phone } = req.body;
+    const { name, phone, currentPassword, password } = req.body;
+
+    if (password) {
+      if (!currentPassword) {
+        return res.status(400).json({ success: false, message: "Current password is required." });
+      }
+      if (password.length < 6) {
+        return res.status(400).json({ success: false, message: "New password must be at least 6 characters." });
+      }
+      const existing = await User.findById(req.user.id);
+      const fullUser = existing ? await User.findByEmail(existing.email) : null;
+      if (!fullUser || !(await bcrypt.compare(currentPassword, fullUser.password_hash))) {
+        return res.status(400).json({ success: false, message: "Current password is incorrect." });
+      }
+      await User.updatePassword(req.user.id, password);
+      return res.status(200).json({
+        success: true,
+        message: "Password updated successfully.",
+        data: existing,
+      });
+    }
 
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ success: false, message: "Name must be at least 2 characters." });

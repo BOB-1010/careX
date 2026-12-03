@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
+import { KeyRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { authAPI } from "../services/api";
 
@@ -14,24 +15,27 @@ export default function Profile() {
     e.preventDefault();
     setSaving(true);
     try {
-      const { data } = await authAPI.updateProfile(form);
-      login(token, { ...user, ...data.user });
+      const res = await authAPI.updateProfile(form);
+      const updated = res.data?.data || res.data?.user || {};
+      login(token, { ...user, ...updated });
       toast.success("Profile updated!");
-    } catch { toast.error("Failed to update profile"); }
-    finally { setSaving(false); }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update profile");
+    } finally { setSaving(false); }
   };
 
   const handleChangePw = async (e) => {
     e.preventDefault();
     if (pwForm.newPassword !== pwForm.confirmPassword) return toast.error("Passwords don't match");
-    if (pwForm.newPassword.length < 8) return toast.error("Password must be at least 8 characters");
+    if (pwForm.newPassword.length < 6) return toast.error("Password must be at least 6 characters");
     setChangingPw(true);
     try {
       await authAPI.updateProfile({ password: pwForm.newPassword, currentPassword: pwForm.currentPassword });
       toast.success("Password changed successfully!");
       setPwForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-    } catch { toast.error("Failed to change password. Check current password."); }
-    finally { setChangingPw(false); }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to change password. Check current password.");
+    } finally { setChangingPw(false); }
   };
 
   return (
@@ -39,7 +43,6 @@ export default function Profile() {
       <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>My <span className="gradient-text">Profile</span></h1>
       <p style={{ color: "rgba(248,250,252,0.5)", marginBottom: 32 }}>Manage your account details</p>
 
-      {/* Avatar + Role */}
       <div className="glass-card" style={{ padding: 28, marginBottom: 24, display: "flex", alignItems: "center", gap: 20 }}>
         <div style={{ width: 72, height: 72, borderRadius: "50%", background: "linear-gradient(135deg,#00D4FF,#7C3AED)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 800, color: "#fff", flexShrink: 0 }}>
           {user?.name?.[0]?.toUpperCase()}
@@ -53,7 +56,6 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* Edit Profile */}
       <div className="glass-card" style={{ padding: 28, marginBottom: 24 }}>
         <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 20 }}>Edit Profile</h2>
         <form onSubmit={handleSaveProfile} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -67,7 +69,7 @@ export default function Profile() {
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, color: "rgba(248,250,252,0.7)", marginBottom: 6 }}>Email (read-only)</label>
-            <input className="input-field" value={user?.email} readOnly style={{ opacity: 0.5, cursor: "not-allowed" }} />
+            <input className="input-field" value={user?.email || ""} readOnly style={{ opacity: 0.5, cursor: "not-allowed" }} />
           </div>
           <button type="submit" className="btn-primary" disabled={saving} style={{ alignSelf: "flex-start", opacity: saving ? 0.7 : 1 }}>
             {saving ? "Saving..." : "Save Changes"}
@@ -75,9 +77,10 @@ export default function Profile() {
         </form>
       </div>
 
-      {/* Change Password */}
       <div className="glass-card" style={{ padding: 28 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 20 }}>?? Change Password</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 20, display: "flex", alignItems: "center", gap: 8 }}>
+          <KeyRound size={18} color="#00D4FF" /> Change Password
+        </h2>
         <form onSubmit={handleChangePw} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {[
             { label: "Current Password", key: "currentPassword" },
@@ -86,7 +89,7 @@ export default function Profile() {
           ].map(({ label, key }) => (
             <div key={key}>
               <label style={{ display: "block", fontSize: 13, color: "rgba(248,250,252,0.7)", marginBottom: 6 }}>{label}</label>
-              <input className="input-field" type="password" placeholder="••••••••" value={pwForm[key]} onChange={e => setPwForm({ ...pwForm, [key]: e.target.value })} required />
+              <input className="input-field" type="password" placeholder="Enter password" value={pwForm[key]} onChange={e => setPwForm({ ...pwForm, [key]: e.target.value })} required />
             </div>
           ))}
           <button type="submit" className="btn-secondary" disabled={changingPw} style={{ alignSelf: "flex-start", opacity: changingPw ? 0.7 : 1 }}>
